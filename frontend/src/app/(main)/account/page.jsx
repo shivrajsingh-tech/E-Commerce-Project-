@@ -1606,8 +1606,8 @@ function AccountContent() {
       />
 
       {isVariantOpen && selectedProduct && (
-        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl">
+        <div className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md overflow-hidden rounded-t-3xl sm:rounded-3xl bg-white shadow-2xl max-h-[95dvh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 p-6">
               <div>
                 <h3 className="text-lg font-black text-slate-900">
@@ -1775,8 +1775,8 @@ function AccountContent() {
       )}
 
       {locationModalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl relative">
+        <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4 backdrop-blur-xs">
+          <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white p-6 shadow-2xl relative">
             <div className="mb-5 flex items-center justify-between">
               <div>
                 <h2 className="text-xl font-black text-slate-900">

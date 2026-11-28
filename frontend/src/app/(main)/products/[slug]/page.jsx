@@ -198,7 +198,7 @@ export default function ProductDetailPage() {
   };
 
   return (
-    <main className="min-h-screen bg-white pb-24 text-slate-900 selection:bg-violet-500 selection:text-white">
+    <main className="min-h-screen bg-white pb-24 text-slate-900 overflow-x-hidden selection:bg-violet-500 selection:text-white">
       <Toaster position="top-center" reverseOrder={false} />
 
       {/* TOP NAVIGATION BAR */}
@@ -353,7 +353,7 @@ export default function ProductDetailPage() {
             )}
 
             {/* ADD TO CART & BUY NOW BUTTONS */}
-            <div className="grid grid-cols-2 gap-3 pt-3">
+            <div className="grid grid-cols-1 gap-3 pt-3 xs:grid-cols-2 sm:grid-cols-2">
               {currentCartQty === 0 ? (
                 <button
                   type="button"

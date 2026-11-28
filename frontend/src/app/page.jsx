@@ -1478,8 +1478,8 @@ export default function Home() {
 
       {/* LOCATION MODAL */}
       {locationModalOpen && (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/60 p-3 backdrop-blur-xs sm:p-5">
-          <div className="relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl sm:p-7">
+        <div className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center bg-black/60 p-0 sm:p-5 backdrop-blur-xs">
+          <div className="relative max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white p-5 shadow-2xl sm:p-7">
             <button
               type="button"
               onClick={() => {
@@ -1695,8 +1695,8 @@ export default function Home() {
 
       {/* VARIANT PICKER MODAL */}
       {isVariantOpen && selectedProduct && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl sm:p-6">
+        <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4 backdrop-blur-xs">
+          <div className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white p-5 shadow-2xl sm:p-6">
             <button
               type="button"
               onClick={closeVariantPopup}

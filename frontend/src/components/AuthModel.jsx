@@ -404,7 +404,7 @@ export default function AuthModal({
 
     return (
         <div
-            className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/75 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center overflow-y-auto bg-black/75 p-0 sm:p-4 backdrop-blur-sm"
             onMouseDown={(event) => {
                 if (event.target === event.currentTarget && !loading) {
                     onClose?.();
@@ -415,7 +415,7 @@ export default function AuthModal({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="auth-title"
-                className="relative my-auto w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-[#101629] shadow-2xl shadow-black/50"
+                className="relative my-auto w-full max-w-md overflow-hidden rounded-none sm:rounded-3xl border border-white/10 bg-[#101629] shadow-2xl shadow-black/50 max-h-[100dvh] overflow-y-auto"
             >
                 <div className="absolute inset-x-0 top-0 h-1 gradient-background" />
 

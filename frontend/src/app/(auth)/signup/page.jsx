@@ -287,7 +287,7 @@ export default function SignupPage() {
         </section>
 
         {/* RIGHT SIGNUP SECTION */}
-      <section className="relative flex h-full min-h-0 items-center justify-center overflow-hidden px-8 py-6 sm:px-12 lg:px-16 xl:px-24 2xl:px-28">
+      <section className="relative flex h-full min-h-0 items-center justify-center overflow-hidden px-4 py-6 sm:px-8 lg:px-16 xl:px-24 2xl:px-28">
 
           <motion.div
             initial={{ opacity: 0, y: 25 }}
@@ -333,7 +333,7 @@ export default function SignupPage() {
               <form onSubmit={handleSignup} className="space-y-3.5">
 
                 {/* FIRST NAME + LAST NAME */}
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="firstName"

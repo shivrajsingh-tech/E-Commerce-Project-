@@ -37,7 +37,7 @@ export default function CartDrawer({ isOpen, onClose, onCheckout }) {
 
   return (
     <div className="fixed inset-0 z-[110] flex justify-end bg-black/60 backdrop-blur-xs">
-      <div className="relative flex h-full w-full max-w-md flex-col bg-white shadow-2xl">
+      <div className="relative flex h-full w-full max-w-full sm:max-w-md flex-col bg-white shadow-2xl">
         {/* HEADER */}
         <div className="flex items-center justify-between border-b border-slate-100 p-5">
           <div className="flex items-center gap-2.5">

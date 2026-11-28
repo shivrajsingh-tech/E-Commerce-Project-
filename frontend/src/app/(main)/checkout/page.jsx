@@ -751,8 +751,8 @@ export default function CheckoutPage() {
         strategy="lazyOnload"
       />
 
-      {/* MAIN PAGE - NO SCROLL */}
-      <main className="h-screen w-full overflow-hidden bg-[#f7f8ff] text-slate-800">
+      {/* MAIN PAGE - SCROLLABLE ON MOBILE */}
+      <main className="min-h-screen w-full overflow-x-hidden bg-[#f7f8ff] text-slate-800">
 
         {/* HEADER */}
         <header className="h-[62px] border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
@@ -779,7 +779,7 @@ export default function CheckoutPage() {
         </header>
 
         {/* PAGE CONTENT */}
-        <div className="mx-auto h-[calc(100vh-62px)] w-full max-w-[1600px] overflow-hidden px-4 py-3 sm:px-8 lg:px-12">
+        <div className="mx-auto w-full max-w-[1600px] px-4 py-3 sm:px-8 lg:px-12">
 
           <button
             type="button"
@@ -837,12 +837,10 @@ export default function CheckoutPage() {
               </button>
             </div>
           ) : (
-            <div className="grid h-[calc(100%-105px)] min-h-0 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_370px] xl:grid-cols-[minmax(0,1fr)_400px]">
+            <div className="grid items-start gap-4 pb-10 lg:grid-cols-[minmax(0,1fr)_370px] xl:grid-cols-[minmax(0,1fr)_400px]">
 
               {/* LEFT COLUMN */}
               <div className="min-w-0 space-y-4">
-
-                {/* DELIVERY ADDRESS */}
                 <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
@@ -1268,14 +1266,14 @@ export default function CheckoutPage() {
         {/* ADDRESS MODAL - NO SCROLL */}
         {showAddressModal && (
           <div
-            className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-slate-950/55 p-2 backdrop-blur-sm sm:p-4"
+            className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center overflow-y-auto bg-slate-950/55 p-0 sm:p-4 backdrop-blur-sm"
             onMouseDown={(e) => {
               if (e.target === e.currentTarget) {
                 handleCloseForm();
               }
             }}
           >
-            <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-white/70 bg-white shadow-2xl sm:rounded-3xl">
+            <div className="w-full max-w-2xl overflow-hidden rounded-t-2xl sm:rounded-3xl border border-white/70 bg-white shadow-2xl max-h-[90dvh] overflow-y-auto">
 
               {/* MODAL HEADER */}
               <div className="flex items-center justify-between border-b border-slate-100 bg-gradient-to-r from-violet-50 to-cyan-50 px-4 py-3 sm:px-5">
@@ -1307,7 +1305,7 @@ export default function CheckoutPage() {
               {/* MODAL FORM - NO OVERFLOW / NO SCROLL */}
               <form
                 onSubmit={handleSaveAddress}
-                className="overflow-hidden p-3.5 sm:p-5"
+                className="p-3.5 sm:p-5"
               >
                 {/* ADDRESS TYPE */}
                 <div className="mb-3">

@@ -44,7 +44,7 @@ export default function CartPage() {
   const totalSavings = Math.max(0, totalMrp - totalAmount);
 
   return (
-    <div className="pb-20">
+    <div className="pb-20 overflow-x-hidden">
       {/* PAGE TITLE BAR */}
       <div className="border-b border-slate-200 bg-white px-4 py-4 sm:px-6">
         <div className="mx-auto flex max-w-6xl items-center justify-between">
