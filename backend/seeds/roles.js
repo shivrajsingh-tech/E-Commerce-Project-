@@ -1,138 +1,75 @@
 const path = require("path");
-const mongoose = require("mongoose");
-const Role = require("../model/roleSchema");
-const permissions = require("../constants/permission");
-const User = require("../model/userSchema");
-
 require("dotenv").config({ path: path.join(__dirname, "../.env") });
 
-const mongoUri =
-  process.env.MONGO_URL ||
-  process.env.MONGO_URI ||
-  process.env.MONGODB_URI;
+const connectDB = require("../config/db");
+const Role = require("../model/roleSchema");
+const User = require("../model/userSchema");
+const p = require("../constants/permission");
 
-if (!mongoUri) {
-  console.error("❌ Error: MongoDB connection string not found.");
-  process.exit(1);
-}
-
-const rolesWithPermissions = [
+const roles = [
   {
     name: "super_admin",
-    permissions: Object.values(permissions),
+    permissions: Object.values(p),
   },
   {
     name: "admin",
     permissions: [
-      permissions.DASHBOARD_VIEW,
-      permissions.USERS_VIEW,
-      permissions.USERS_CREATE,
-      permissions.USERS_UPDATE,
-      permissions.USERS_STATUS_CHANGE,
-      permissions.CUSTOMERS_VIEW,
-      permissions.CUSTOMERS_CREATE,
-      permissions.CUSTOMERS_UPDATE,
-      permissions.CUSTOMERS_DELETE,
-      permissions.CUSTOMERS_STATUS_CHANGE,
-      permissions.PRODUCTS_VIEW,
-      permissions.PRODUCTS_CREATE,
-      permissions.PRODUCTS_UPDATE,
-      permissions.PRODUCTS_DELETE,
-      permissions.CATEGORIES_VIEW,
-      permissions.CATEGORIES_CREATE,
-      permissions.CATEGORIES_UPDATE,
-      permissions.CATEGORIES_DELETE,
-      permissions.SUBCATEGORIES_VIEW,
-      permissions.SUBCATEGORIES_CREATE,
-      permissions.SUBCATEGORIES_UPDATE,
-      permissions.SUBCATEGORIES_DELETE,
-      permissions.BRANDS_VIEW,
-      permissions.BRANDS_CREATE,
-      permissions.BRANDS_UPDATE,
-      permissions.BRANDS_DELETE,
-      permissions.VARIANTS_VIEW,
-      permissions.VARIANTS_CREATE,
-      permissions.VARIANTS_UPDATE,
-      permissions.VARIANTS_DELETE,
-      permissions.STORES_VIEW,
-      permissions.STORES_CREATE,
-      permissions.STORES_UPDATE,
-      permissions.INVENTORY_VIEW,
-      permissions.INVENTORY_CREATE,
-      permissions.INVENTORY_UPDATE,
-      permissions.ORDERS_VIEW,
-      permissions.ORDERS_CREATE,
-      permissions.ORDERS_UPDATE,
-      permissions.ORDERS_DELETE,
-      permissions.ORDERS_STATUS_CHANGE,
-      permissions.DELIVERIES_VIEW,
-      permissions.DELIVERIES_ASSIGN,
-      permissions.SETTINGS_VIEW,
-      permissions.SETTINGS_UPDATE,
-      permissions.BANNERS_VIEW,
-      permissions.EMAIL_TEMPLATES_VIEW,
+      p.DASHBOARD_VIEW,
+      p.USERS_VIEW, p.USERS_CREATE, p.USERS_UPDATE, p.USERS_STATUS_CHANGE,
+      p.CUSTOMERS_VIEW, p.CUSTOMERS_CREATE, p.CUSTOMERS_UPDATE, p.CUSTOMERS_DELETE, p.CUSTOMERS_STATUS_CHANGE,
+      p.PRODUCTS_VIEW, p.PRODUCTS_CREATE, p.PRODUCTS_UPDATE, p.PRODUCTS_DELETE,
+      p.CATEGORIES_VIEW, p.CATEGORIES_CREATE, p.CATEGORIES_UPDATE, p.CATEGORIES_DELETE,
+      p.SUBCATEGORIES_VIEW, p.SUBCATEGORIES_CREATE, p.SUBCATEGORIES_UPDATE, p.SUBCATEGORIES_DELETE,
+      p.BRANDS_VIEW, p.BRANDS_CREATE, p.BRANDS_UPDATE, p.BRANDS_DELETE,
+      p.VARIANTS_VIEW, p.VARIANTS_CREATE, p.VARIANTS_UPDATE, p.VARIANTS_DELETE,
+      p.STORES_VIEW, p.STORES_CREATE, p.STORES_UPDATE,
+      p.INVENTORY_VIEW, p.INVENTORY_CREATE, p.INVENTORY_UPDATE,
+      p.ORDERS_VIEW, p.ORDERS_CREATE, p.ORDERS_UPDATE, p.ORDERS_DELETE, p.ORDERS_STATUS_CHANGE,
+      p.DELIVERIES_VIEW, p.DELIVERIES_ASSIGN,
+      p.BANNERS_VIEW, p.EMAIL_TEMPLATES_VIEW,
+      p.SETTINGS_VIEW, p.SETTINGS_UPDATE,
     ],
   },
   {
     name: "store_manager",
     permissions: [
-      permissions.DASHBOARD_VIEW,
-      permissions.CUSTOMERS_VIEW,
-      permissions.ORDERS_VIEW,
-      permissions.ORDERS_UPDATE,
-      permissions.ORDERS_STATUS_CHANGE,
-      permissions.STORES_VIEW,
-      permissions.STORES_UPDATE,
-      permissions.INVENTORY_VIEW,
-      permissions.INVENTORY_UPDATE,
-      permissions.PRODUCTS_VIEW,
-      permissions.CATEGORIES_VIEW,
-      permissions.SUBCATEGORIES_VIEW,
-      permissions.BRANDS_VIEW,
-      permissions.VARIANTS_VIEW,
-      permissions.DELIVERIES_VIEW,
-      permissions.DELIVERIES_ASSIGN,
-      permissions.SETTINGS_VIEW,
+      p.DASHBOARD_VIEW,
+      p.CUSTOMERS_VIEW,
+      p.ORDERS_VIEW, p.ORDERS_UPDATE, p.ORDERS_STATUS_CHANGE,
+      p.STORES_VIEW, p.STORES_UPDATE,
+      p.INVENTORY_VIEW, p.INVENTORY_UPDATE,
+      p.PRODUCTS_VIEW, p.CATEGORIES_VIEW, p.SUBCATEGORIES_VIEW, p.BRANDS_VIEW, p.VARIANTS_VIEW,
+      p.DELIVERIES_VIEW, p.DELIVERIES_ASSIGN,
+      p.SETTINGS_VIEW,
     ],
   },
   {
     name: "inventory_manager",
     permissions: [
-      permissions.DASHBOARD_VIEW,
-      permissions.INVENTORY_VIEW,
-      permissions.INVENTORY_CREATE,
-      permissions.INVENTORY_UPDATE,
-      permissions.PRODUCTS_VIEW,
-      permissions.CATEGORIES_VIEW,
-      permissions.SUBCATEGORIES_VIEW,
-      permissions.BRANDS_VIEW,
-      permissions.VARIANTS_VIEW,
-      permissions.STORES_VIEW,
-      permissions.SETTINGS_VIEW,
+      p.DASHBOARD_VIEW,
+      p.INVENTORY_VIEW, p.INVENTORY_CREATE, p.INVENTORY_UPDATE,
+      p.PRODUCTS_VIEW, p.CATEGORIES_VIEW, p.SUBCATEGORIES_VIEW, p.BRANDS_VIEW, p.VARIANTS_VIEW,
+      p.STORES_VIEW,
+      p.SETTINGS_VIEW,
     ],
   },
   {
     name: "delivery_manager",
     permissions: [
-      permissions.DASHBOARD_VIEW,
-      permissions.CUSTOMERS_VIEW,
-      permissions.ORDERS_VIEW,
-      permissions.ORDERS_STATUS_CHANGE,
-      permissions.DELIVERIES_VIEW,
-      permissions.DELIVERIES_ASSIGN,
-      permissions.DELIVERIES_UPDATE,
-      permissions.SETTINGS_VIEW,
+      p.DASHBOARD_VIEW,
+      p.CUSTOMERS_VIEW,
+      p.ORDERS_VIEW, p.ORDERS_STATUS_CHANGE,
+      p.DELIVERIES_VIEW, p.DELIVERIES_ASSIGN, p.DELIVERIES_UPDATE,
+      p.SETTINGS_VIEW,
     ],
   },
   {
     name: "delivery_partner",
     permissions: [
-      permissions.DASHBOARD_VIEW,
-      permissions.DELIVERIES_VIEW,
-      permissions.DELIVERIES_UPDATE,
-      permissions.ORDERS_VIEW,
-      permissions.ORDERS_STATUS_CHANGE,
-      permissions.SETTINGS_VIEW,
+      p.DASHBOARD_VIEW,
+      p.DELIVERIES_VIEW, p.DELIVERIES_UPDATE,
+      p.ORDERS_VIEW, p.ORDERS_STATUS_CHANGE,
+      p.SETTINGS_VIEW,
     ],
   },
   {
@@ -143,36 +80,25 @@ const rolesWithPermissions = [
 
 const seedRoles = async () => {
   try {
-    console.log("Connecting to MongoDB...");
-    await mongoose.connect(mongoUri);
+    await connectDB();
 
-    for (const item of rolesWithPermissions) {
-      const savedRole = await Role.findOneAndUpdate(
+    for (const item of roles) {
+      const saved = await Role.findOneAndUpdate(
         { name: item.name },
-        {
-          name: item.name,
-          permissions: item.permissions,
-          status: "active",
-        },
-        { upsert: true, returnDocument: "after" }
+        { name: item.name, permissions: item.permissions, status: "active" },
+        { upsert: true, new: true }
       );
-
-      if (User && savedRole?._id) {
-        const updateResult = await User.updateMany(
-          { role: savedRole._id },
-          { $set: { permissions: item.permissions } }
-        );
-        console.log(
-          `Role [${item.name}] synced with ${updateResult.modifiedCount} users.`
-        );
-      }
+      const result = await User.updateMany(
+        { role: saved._id },
+        { $set: { permissions: item.permissions } }
+      );
+      console.log(`[${item.name}] seeded — ${result.modifiedCount} users updated`);
     }
 
-    console.log("All roles and users updated successfully!");
-    await mongoose.connection.close();
+    console.log("All roles seeded successfully!");
     process.exit(0);
-  } catch (error) {
-    console.error("Error seeding roles:", error.message);
+  } catch (err) {
+    console.error("Error seeding roles:", err.message);
     process.exit(1);
   }
 };
