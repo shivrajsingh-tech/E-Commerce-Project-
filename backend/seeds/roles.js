@@ -86,7 +86,7 @@ const seedRoles = async () => {
       const saved = await Role.findOneAndUpdate(
         { name: item.name },
         { name: item.name, permissions: item.permissions, status: "active" },
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: "after" }
       );
       const result = await User.updateMany(
         { role: saved._id },

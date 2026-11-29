@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import {
   ShoppingBag,
@@ -23,6 +23,7 @@ import {
   MapPinned,
   AlertCircle,
   Sparkles,
+  SlidersHorizontal,
 } from "lucide-react";
 
 import api from "@/lib/api";
@@ -139,6 +140,7 @@ export default function Home() {
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedSubCategory, setSelectedSubCategory] = useState("all");
+  const [sortBy, setSortBy] = useState("relevance");
 
   const [loading, setLoading] = useState(false);
   const [cartLoading, setCartLoading] = useState(null);
@@ -272,7 +274,7 @@ export default function Home() {
 
         const parsed = JSON.parse(savedLocation);
 
-        // Expire saved location after 12 hours — prevents stale GPS coordinates
+        // Expire saved location after 12 hours - prevents stale GPS coordinates
         // from a previous city/trip being silently reused
         const LOCATION_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
         const savedAt = parsed?.savedAt ? Number(parsed.savedAt) : 0;
@@ -417,11 +419,37 @@ export default function Home() {
       setError("");
 
       try {
-        const res = await api.get("/products", {
-          params: {
-            storeId: selectedStore._id,
-          },
-        });
+        const params = {
+          storeId: selectedStore._id,
+        };
+
+        // Pass search to API
+        const trimmedSearch = search.trim();
+        if (trimmedSearch) params.search = trimmedSearch;
+
+        // Pass category to API
+        if (selectedCategory !== "all") params.category = selectedCategory;
+
+        // Pass sort params to API
+        if (sortBy === "price_asc") {
+          params.sortBy = "price";
+          params.order = "asc";
+        } else if (sortBy === "price_desc") {
+          params.sortBy = "price";
+          params.order = "desc";
+        } else if (sortBy === "newest") {
+          params.sortBy = "createdAt";
+          params.order = "desc";
+        } else if (sortBy === "discount") {
+          params.sortBy = "discount";
+          params.order = "desc";
+        } else if (sortBy === "name_asc") {
+          params.sortBy = "name";
+          params.order = "asc";
+        }
+        // "relevance" uses default sort (createdAt desc)
+
+        const res = await api.get("/products", { params });
 
         if (!isMounted) return;
 
@@ -439,12 +467,14 @@ export default function Home() {
       }
     };
 
-    fetchStoreSpecificProducts();
+    // Debounce search - 400ms delay when search changes, immediate otherwise
+    const debounceTimer = setTimeout(fetchStoreSpecificProducts, search.trim() ? 400 : 0);
 
     return () => {
       isMounted = false;
+      clearTimeout(debounceTimer);
     };
-  }, [selectedStore?._id]);
+  }, [selectedStore?._id, search, selectedCategory, sortBy]);
 
   const getAddressFromCoordinates = async (latitude, longitude) => {
     const response = await fetch(
@@ -733,19 +763,6 @@ export default function Home() {
 
   const filteredProducts = useMemo(() => {
     return products.filter((product) => {
-      const searchText = search.trim().toLowerCase();
-      const productName = getDisplayName(product.name).toLowerCase();
-      const brandName = getDisplayName(product.brand).toLowerCase();
-
-      const matchesSearch =
-        !searchText ||
-        productName.includes(searchText) ||
-        brandName.includes(searchText);
-
-      const matchesCategory =
-        selectedCategory === "all" ||
-        getId(product.category) === String(selectedCategory);
-
       const matchesSubCategory =
         selectedSubCategory === "all" ||
         getId(product.subCategory) === String(selectedSubCategory);
@@ -755,9 +772,9 @@ export default function Home() {
         product.isActive !== false &&
         !product.isDeleted;
 
-      return matchesSearch && matchesCategory && matchesSubCategory && isAvailable;
+      return matchesSubCategory && isAvailable;
     });
-  }, [products, search, selectedCategory, selectedSubCategory]);
+  }, [products, selectedSubCategory]);
 
   const getProductVariants = (product) => {
     if (!Array.isArray(product?.variants)) return [];
@@ -1072,9 +1089,9 @@ export default function Home() {
           </div>
         </div>
 
-        {/* CIRCULAR CATEGORIES SECTION — only shown when a store is available */}
+        {/* CIRCULAR CATEGORIES SECTION - only shown when a store is available */}
         {selectedStore && (
-        <div className="border-t border-slate-100 bg-white py-3">
+        <>
           <div className="w-full px-4 sm:px-8">
             <div className="flex items-center gap-5 overflow-x-auto pb-1 scrollbar-none">
               <button
@@ -1192,7 +1209,36 @@ export default function Home() {
               </div>
             )}
           </div>
+
+        {/* SORT PILLS - shown when store is active */}
+        <div className="border-t border-slate-100 bg-white py-2.5 px-4 sm:px-8">
+          <div className="flex items-center gap-2 overflow-x-auto scrollbar-none">
+            <span className="text-[11px] font-semibold text-slate-400 shrink-0">Sort:</span>
+            {[
+              { label: "Relevance",          value: "relevance"   },
+              { label: "Price: Low to High",  value: "price_asc"   },
+              { label: "Price: High to Low",  value: "price_desc"  },
+              { label: "New Arrivals",        value: "newest"      },
+              { label: "Top Discount",        value: "discount"    },
+              { label: "A to Z",              value: "name_asc"    },
+            ].map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => setSortBy(opt.value)}
+                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+                  sortBy === opt.value
+                    ? "bg-violet-600 text-white shadow-sm"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
         </div>
+
+        </>
         )} {/* end selectedStore categories section */}
       </header>
 
@@ -1359,12 +1405,12 @@ export default function Home() {
 
                     <div className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1">
                       <span className="text-base font-extrabold text-slate-900 sm:text-lg">
-                        ₹{details.price.toLocaleString("en-IN")}
+                        ?{details.price.toLocaleString("en-IN")}
                       </span>
 
                       {details.originalPrice > details.price && (
                         <span className="text-xs text-slate-400 line-through">
-                          ₹{details.originalPrice.toLocaleString("en-IN")}
+                          ?{details.originalPrice.toLocaleString("en-IN")}
                         </span>
                       )}
                     </div>
@@ -1750,12 +1796,12 @@ export default function Home() {
 
                         <div className="mt-1 flex flex-wrap items-center gap-2">
                           <span className="text-sm font-extrabold text-slate-900">
-                            ₹{details.price.toLocaleString("en-IN")}
+                            ?{details.price.toLocaleString("en-IN")}
                           </span>
 
                           {details.originalPrice > details.price && (
                             <span className="text-xs text-slate-400 line-through">
-                              ₹{details.originalPrice.toLocaleString("en-IN")}
+                              ?{details.originalPrice.toLocaleString("en-IN")}
                             </span>
                           )}
 
@@ -1789,7 +1835,7 @@ export default function Home() {
                     Standard item
                   </p>
                   <p className="mt-1 text-sm text-slate-600">
-                    ₹{getProductDetails(selectedProduct).price.toLocaleString("en-IN")}
+                    ?{getProductDetails(selectedProduct).price.toLocaleString("en-IN")}
                   </p>
                 </div>
               )}
@@ -1855,7 +1901,7 @@ export default function Home() {
                 Total amount
               </span>
               <span className="text-xl font-extrabold text-slate-900">
-                ₹
+                ?
                 {(
                   (selectedVariant
                     ? getVariantDetails(selectedVariant, selectedProduct).price

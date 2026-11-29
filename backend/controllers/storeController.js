@@ -126,11 +126,6 @@ const getNearbyStores = async (req, res, next) => {
     const lat = Number(req.query.lat);
     const lng = Number(req.query.lng);
 
-    console.log(lat);
-    console.log(lng);
-    
-    
-
     if (
       req.query.lat === undefined ||
       req.query.lng === undefined ||
@@ -218,9 +213,6 @@ const getNearbyStores = async (req, res, next) => {
         },
       },
     ]);
-
-    console.log(stores);
-    
 
     return res.status(200).json({
       success: true,

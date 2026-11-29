@@ -349,6 +349,19 @@ const getProducts = async (req, res) => {
     const filter = { isDeleted: false };
     const rawStoreId = req.query.store || req.query.storeId;
 
+    // --- Sort params ---
+    // Allowed DB-level sort fields
+    const dbSortFields = { createdAt: "createdAt", name: "name" };
+    // Post-fetch sorts: price, discount — applied after inventory merge
+    const postFetchSort = req.query.sortBy === "price" || req.query.sortBy === "discount";
+    const sortBy = req.query.sortBy || "createdAt";
+    const sortOrder = req.query.order === "asc" ? 1 : -1;
+
+    let dbSort = { createdAt: -1 }; // default: newest first
+    if (!postFetchSort && dbSortFields[sortBy]) {
+      dbSort = { [dbSortFields[sortBy]]: sortOrder };
+    }
+
     if (req.query.status) {
       if (!["active", "inactive"].includes(req.query.status)) {
         return sendError(res, 400, "Invalid product status.");
@@ -386,7 +399,7 @@ const getProducts = async (req, res) => {
       const storeObjId = new mongoose.Types.ObjectId(rawStoreId);
 
       const storeInventories = await StoreInventory.find({
-        $or: [{ store: storeObjId }, { store: String(rawStoreId) }],
+        store: storeObjId,
         status: { $ne: "inactive" },
         quantity: { $gt: 0 },
       }).lean();
@@ -438,14 +451,14 @@ const getProducts = async (req, res) => {
         .populate("subCategory")
         .populate("brand")
         .populate("variants")
-        .sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(limit)
+        .sort(dbSort)
+        .skip(postFetchSort ? 0 : skip) // skip pagination when post-sorting; we'll slice after
+        .limit(postFetchSort ? 0 : limit)
         .lean({ virtuals: true }),
       Product.countDocuments(filter),
     ]);
 
-    const result = products.map((product) => {
+    let result = products.map((product) => {
       if (rawStoreId) {
         const prodIdStr = product._id.toString();
         const baseInv = storeInventoryMap.get(`${prodIdStr}_base`);
@@ -469,20 +482,55 @@ const getProducts = async (req, res) => {
           ? firstVar.availableQuantity
           : Number(baseInv?.availableQuantity || 0);
 
+        const resolvedSellingPrice = firstVar
+          ? (firstVar.sellingPrice ?? product.sellingPrice)
+          : (baseInv?.sellingPrice ?? product.sellingPrice ?? 0);
+
+        const resolvedMrp = firstVar
+          ? (firstVar.mrp ?? product.mrp)
+          : (baseInv?.mrp ?? product.mrp ?? 0);
+
+        const resolvedDiscount =
+          resolvedMrp > 0 && resolvedSellingPrice < resolvedMrp
+            ? Math.round(((resolvedMrp - resolvedSellingPrice) / resolvedMrp) * 100)
+            : 0;
+
         return {
           ...product,
           variants: updatedVariants,
-          sellingPrice: firstVar ? firstVar.sellingPrice : (baseInv?.sellingPrice ?? product.sellingPrice),
-          mrp: firstVar ? firstVar.mrp : (baseInv?.mrp ?? product.mrp),
+          sellingPrice: resolvedSellingPrice,
+          mrp: resolvedMrp,
           availableQuantity: mainAvailableStock,
-          inventory: {
-            availableQuantity: mainAvailableStock,
-          },
+          inventory: { availableQuantity: mainAvailableStock },
+          _resolvedSellingPrice: resolvedSellingPrice,
+          _resolvedDiscount: resolvedDiscount,
         };
       }
 
       return product;
     });
+
+    // Post-fetch sort for price / discount (inventory prices only known after merge)
+    if (postFetchSort) {
+      if (sortBy === "price") {
+        result.sort((a, b) => {
+          const pa = Number(a._resolvedSellingPrice ?? a.sellingPrice ?? 0);
+          const pb = Number(b._resolvedSellingPrice ?? b.sellingPrice ?? 0);
+          return sortOrder === 1 ? pa - pb : pb - pa;
+        });
+      } else if (sortBy === "discount") {
+        result.sort((a, b) => {
+          const da = Number(a._resolvedDiscount ?? 0);
+          const db = Number(b._resolvedDiscount ?? 0);
+          return db - da; // always highest discount first
+        });
+      }
+      // Apply pagination manually after sorting
+      result = result.slice(skip, skip + limit);
+    }
+
+    // Strip internal sort helpers before sending
+    result = result.map(({ _resolvedSellingPrice, _resolvedDiscount, ...rest }) => rest);
 
     return res.status(200).json({
       success: true,

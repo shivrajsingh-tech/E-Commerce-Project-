@@ -45,8 +45,7 @@ exports.getCart = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("getCart Error:", error);
-    return res.status(500).json({ success: false, message: error.message || "Server Error" });
+    return res.status(500).json({ success: false, message: "Failed to fetch cart." });
   }
 };
 
@@ -92,8 +91,7 @@ exports.addToCart = async (req, res) => {
 
     return res.status(200).json({ success: true, cart });
   } catch (error) {
-    console.error("addToCart Error:", error);
-    return res.status(500).json({ success: false, message: error.message || "Server Error" });
+    return res.status(500).json({ success: false, message: "Failed to update cart." });
   }
 };
 
@@ -120,8 +118,7 @@ exports.removeFromCart = async (req, res) => {
 
     return res.status(200).json({ success: true, cart });
   } catch (error) {
-    console.error("removeFromCart Error:", error);
-    return res.status(500).json({ success: false, message: error.message || "Server Error" });
+    return res.status(500).json({ success: false, message: "Failed to remove item from cart." });
   }
 };
 
@@ -160,8 +157,7 @@ exports.updateQuantity = async (req, res) => {
 
     return res.status(200).json({ success: true, cart });
   } catch (error) {
-    console.error("updateQuantity Error:", error);
-    return res.status(500).json({ success: false, message: error.message || "Server Error" });
+    return res.status(500).json({ success: false, message: "Failed to update cart quantity." });
   }
 };
 
@@ -212,7 +208,6 @@ exports.syncCart = async (req, res) => {
 
     return res.status(200).json({ success: true, cart });
   } catch (error) {
-    console.error("syncCart Error:", error);
-    return res.status(500).json({ success: false, message: error.message || "Server Error" });
+    return res.status(500).json({ success: false, message: "Failed to sync cart." });
   }
 };

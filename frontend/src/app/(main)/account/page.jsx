@@ -146,6 +146,8 @@ function AccountContent() {
   const [subCategories, setSubCategories] = useState([]);
   const [banners, setBanners] = useState([]);
   const [orders, setOrders] = useState([]);
+  const [orderSearch, setOrderSearch] = useState("");
+  const [orderSort, setOrderSort] = useState("newest");
 
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
@@ -834,6 +836,22 @@ function AccountContent() {
     router.push("/checkout");
   };
 
+  const filteredOrders = useMemo(() => {
+    let result = [...orders];
+    if (orderSearch.trim()) {
+      const q = orderSearch.trim().toLowerCase();
+      result = result.filter((ord) => {
+        const id = String(ord.orderId || ord.orderNumber || ord._id || "").toLowerCase();
+        const hasItem = (ord.items || []).some((it) => String(it.name || "").toLowerCase().includes(q));
+        return id.includes(q) || hasItem;
+      });
+    }
+    if (orderSort === "newest") result.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    else if (orderSort === "oldest") result.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+    else if (orderSort === "high_value") result.sort((a, b) => Number(b.totalAmount || 0) - Number(a.totalAmount || 0));
+    return result;
+  }, [orders, orderSearch, orderSort]);
+
   const getOrderStatusBadge = (status) => {
     const st = String(status || "placed").toLowerCase();
 
@@ -1197,6 +1215,20 @@ function AccountContent() {
             </button>
           </div>
 
+          {orders.length > 0 && (
+            <div className="mb-5 flex flex-col sm:flex-row gap-3">
+              <div className="relative flex-1">
+                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input type="search" value={orderSearch} onChange={(e) => setOrderSearch(e.target.value)} placeholder="Search by order ID or product..." className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-4 text-sm outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100" />
+              </div>
+              <select value={orderSort} onChange={(e) => setOrderSort(e.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 outline-none focus:border-violet-400 cursor-pointer">
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="high_value">High Value First</option>
+              </select>
+            </div>
+          )}
+
           {ordersLoading && orders.length === 0 ? (
             <div className="flex min-h-60 items-center justify-center rounded-3xl bg-white shadow-xs">
               <Loader2 size={26} className="animate-spin text-violet-600" />
@@ -1223,7 +1255,14 @@ function AccountContent() {
             </div>
           ) : (
             <div className="space-y-5">
-              {orders.map((ord) => {
+              {filteredOrders.length === 0 && orderSearch.trim() ? (
+                <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center">
+                  <Package size={32} className="mx-auto text-slate-300 mb-2" />
+                  <p className="text-sm font-bold text-slate-700">No orders found</p>
+                  <p className="text-xs text-slate-400 mt-1">Try a different search term.</p>
+                  <button type="button" onClick={() => setOrderSearch("")} className="mt-3 text-xs font-bold text-violet-600 cursor-pointer">Clear</button>
+                </div>
+              ) : filteredOrders.map((ord) => {
                 const orderCode =
                   ord.orderNumber || ord.orderId || String(ord._id).slice(-8);
 
