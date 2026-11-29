@@ -1,12 +1,16 @@
 const mongoose = require("mongoose");
 
-// Node.js on Windows cannot resolve MongoDB +srv DNS (querySrv ECONNREFUSED).
-// Convert mongodb+srv:// to a direct mongodb:// URI using the actual shard hosts.
-const toDirectUri = (uri) => {
+// On Windows, Node.js cannot resolve MongoDB SRV DNS records.
+// We work around this by converting +srv to a direct connection URI.
+// On Linux (Render/production), SRV works fine so we use it as-is.
+const resolveUri = (uri) => {
   if (!uri || !uri.startsWith("mongodb+srv://")) return uri;
 
+  // Only apply the Windows workaround on Windows
+  if (process.platform !== "win32") return uri;
+
   const m = uri.match(/^mongodb\+srv:\/\/([^:]+):([^@]+)@([^/]+)\/([^?]*)(\?.*)?$/);
-  if (!m) throw new Error("Invalid MONGO_URL format");
+  if (!m) return uri;
 
   const [, user, pass, , db] = m;
 
@@ -26,16 +30,23 @@ const connectDB = async () => {
   const raw = process.env.MONGO_URL;
 
   if (!raw) {
-    console.error("MongoDB Error: MONGO_URL is not set in .env");
+    console.error("MongoDB Error: MONGO_URL is not set in environment");
     process.exit(1);
   }
 
+  const uri = resolveUri(raw);
+  const options = {
+    serverSelectionTimeoutMS: 15000,
+    socketTimeoutMS: 45000,
+  };
+
+  // Force IPv4 on Windows to avoid DNS resolution issues
+  if (process.platform === "win32") {
+    options.family = 4;
+  }
+
   try {
-    await mongoose.connect(toDirectUri(raw), {
-      family: 4,
-      serverSelectionTimeoutMS: 15000,
-      socketTimeoutMS: 45000,
-    });
+    await mongoose.connect(uri, options);
     console.log("MongoDB Connected");
   } catch (error) {
     console.error("MongoDB connection failed:", error.message);
