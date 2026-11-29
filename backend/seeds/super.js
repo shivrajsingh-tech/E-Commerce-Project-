@@ -26,7 +26,7 @@ const createSuperAdmin = async () => {
       role: role._id,
       firstName: "Super",
       lastName: "Admin",
-      email: "superadmin@gmail.com",
+      email: "skahakuni12@gmail.com@gmail.com",
       password: await bcrypt.hash("Shivadmin1@23", 10),
       isEmailVerified: true,
       status: "active",

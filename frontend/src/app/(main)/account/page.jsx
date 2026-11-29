@@ -233,7 +233,7 @@ function AccountContent() {
 
         const parsed = JSON.parse(savedLocation);
 
-        // Expire saved location after 12 hours — prevents a stale GPS fix
+        // Expire saved location after 12 hours ??" prevents a stale GPS fix
         // from a previous trip/city being silently reused
         const LOCATION_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
         const savedAt = parsed?.savedAt ? Number(parsed.savedAt) : 0;
@@ -838,17 +838,28 @@ function AccountContent() {
 
   const filteredOrders = useMemo(() => {
     let result = [...orders];
+
+    // Search by order ID or product name
     if (orderSearch.trim()) {
       const q = orderSearch.trim().toLowerCase();
       result = result.filter((ord) => {
-        const id = String(ord.orderId || ord.orderNumber || ord._id || "").toLowerCase();
-        const hasItem = (ord.items || []).some((it) => String(it.name || "").toLowerCase().includes(q));
-        return id.includes(q) || hasItem;
+        const orderId = String(ord.orderId || ord.orderNumber || ord._id || "").toLowerCase();
+        const hasItem = (ord.items || []).some((it) =>
+          String(it.name || "").toLowerCase().includes(q)
+        );
+        return orderId.includes(q) || hasItem;
       });
     }
-    if (orderSort === "newest") result.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-    else if (orderSort === "oldest") result.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
-    else if (orderSort === "high_value") result.sort((a, b) => Number(b.totalAmount || 0) - Number(a.totalAmount || 0));
+
+    // Sort
+    if (orderSort === "newest") {
+      result.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    } else if (orderSort === "oldest") {
+      result.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+    } else if (orderSort === "high_value") {
+      result.sort((a, b) => Number(b.totalAmount || 0) - Number(a.totalAmount || 0));
+    }
+
     return result;
   }, [orders, orderSearch, orderSort]);
 
@@ -1195,7 +1206,7 @@ function AccountContent() {
       {/* MY ORDERS VIEW */}
       {activeTab === "orders" && (
         <section className="w-full px-4 sm:px-8 py-10 max-w-6xl mx-auto">
-          <div className="mb-8 flex items-center justify-between">
+          <div className="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-2xl font-black text-slate-900 tracking-tight">
                 My Orders
@@ -1204,24 +1215,34 @@ function AccountContent() {
                 Track your past purchases and live fulfillment status
               </p>
             </div>
-
             <button
               type="button"
               disabled={ordersLoading}
               onClick={fetchOrdersOnly}
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer disabled:opacity-50 shadow-2xs"
+              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer disabled:opacity-50 shadow-2xs self-start sm:self-auto"
             >
               {ordersLoading ? "Refreshing..." : "Refresh Status"}
             </button>
           </div>
 
+          {/* ORDER SEARCH + SORT */}
           {orders.length > 0 && (
             <div className="mb-5 flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
                 <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input type="search" value={orderSearch} onChange={(e) => setOrderSearch(e.target.value)} placeholder="Search by order ID or product..." className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-4 text-sm outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100" />
+                <input
+                  type="search"
+                  value={orderSearch}
+                  onChange={(e) => setOrderSearch(e.target.value)}
+                  placeholder="Search by order ID or product name..."
+                  className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-4 text-sm outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
+                />
               </div>
-              <select value={orderSort} onChange={(e) => setOrderSort(e.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 outline-none focus:border-violet-400 cursor-pointer">
+              <select
+                value={orderSort}
+                onChange={(e) => setOrderSort(e.target.value)}
+                className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 outline-none focus:border-violet-400 cursor-pointer"
+              >
                 <option value="newest">Newest First</option>
                 <option value="oldest">Oldest First</option>
                 <option value="high_value">High Value First</option>
@@ -1256,11 +1277,11 @@ function AccountContent() {
           ) : (
             <div className="space-y-5">
               {filteredOrders.length === 0 && orderSearch.trim() ? (
-                <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center">
-                  <Package size={32} className="mx-auto text-slate-300 mb-2" />
-                  <p className="text-sm font-bold text-slate-700">No orders found</p>
-                  <p className="text-xs text-slate-400 mt-1">Try a different search term.</p>
-                  <button type="button" onClick={() => setOrderSearch("")} className="mt-3 text-xs font-bold text-violet-600 cursor-pointer">Clear</button>
+                <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center">
+                  <Search size={36} className="mx-auto text-slate-300 mb-3" />
+                  <h3 className="text-base font-bold text-slate-800">No orders found</h3>
+                  <p className="text-xs text-slate-500 mt-1">Try searching with a different order ID or product name.</p>
+                  <button type="button" onClick={() => setOrderSearch("")} className="mt-4 text-xs font-bold text-violet-600 hover:text-violet-800 cursor-pointer">Clear search</button>
                 </div>
               ) : filteredOrders.map((ord) => {
                 const orderCode =
@@ -1300,7 +1321,7 @@ function AccountContent() {
                       <div className="flex items-center gap-4">
                         {getOrderStatusBadge(ord.orderStatus)}
                         <span className="text-base font-extrabold text-slate-900">
-                          ₹{Number(ord.totalAmount || 0).toLocaleString("en-IN")}
+                          ???{Number(ord.totalAmount || 0).toLocaleString("en-IN")}
                         </span>
                       </div>
                     </div>
@@ -1325,7 +1346,7 @@ function AccountContent() {
                           </div>
 
                           <span className="font-bold text-slate-900">
-                            ₹{(Number(item.price || 0) * Number(item.quantity || 0)).toLocaleString("en-IN")}
+                            ???{(Number(item.price || 0) * Number(item.quantity || 0)).toLocaleString("en-IN")}
                           </span>
                         </div>
                       ))}
@@ -1529,12 +1550,12 @@ function AccountContent() {
 
                         <div className="mt-3.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
                           <span className="text-base font-extrabold text-slate-900 sm:text-lg">
-                            ₹{details.price.toLocaleString("en-IN")}
+                            ???{details.price.toLocaleString("en-IN")}
                           </span>
 
                           {details.originalPrice > details.price && (
                             <span className="text-xs text-slate-400 line-through font-medium">
-                              ₹{details.originalPrice.toLocaleString("en-IN")}
+                              ???{details.originalPrice.toLocaleString("en-IN")}
                             </span>
                           )}
                         </div>
@@ -1704,12 +1725,12 @@ function AccountContent() {
 
                       <div className="mt-1 flex items-center gap-2">
                         <span className="text-sm font-extrabold text-slate-900">
-                          ₹{details.price.toLocaleString("en-IN")}
+                          ???{details.price.toLocaleString("en-IN")}
                         </span>
-
+ 
                         {details.originalPrice > details.price && (
                           <span className="text-xs text-slate-400 line-through">
-                            ₹{details.originalPrice.toLocaleString("en-IN")}
+                            ???{details.originalPrice.toLocaleString("en-IN")}
                           </span>
                         )}
                       </div>
